@@ -1,0 +1,32 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Models\Client;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<Client>
+ */
+class ClientFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'user_id' => User::factory(),
+            'name' => fake()->company().'株式会社',
+            'contact_name' => fake()->name(),
+            'postal_code' => fake()->numerify('###-####'),
+            'address' => fake()->address(),
+            'email' => fake()->companyEmail(),
+            'phone' => fake()->phoneNumber(),
+            'notes' => fake()->optional()->sentence(),
+        ];
+    }
+}
