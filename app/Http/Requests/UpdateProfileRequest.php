@@ -5,6 +5,10 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * 発行者プロフィール（会社名・住所・振込先など）更新リクエストの
+ * バリデーション。
+ */
 class UpdateProfileRequest extends FormRequest
 {
     public function authorize(): bool

@@ -6,6 +6,10 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * 見積書・請求書 更新リクエストのバリデーション。
+ * ルールはStoreInvoiceRequestと同一（明細を含め全項目必須で置き換え）。
+ */
 class UpdateInvoiceRequest extends FormRequest
 {
     public function authorize(): bool

@@ -12,6 +12,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * INVOAの利用者（フリーランス・小規模事業者）を表すモデル。
+ *
+ * 見積書・請求書PDFの発行者情報（会社名・住所・振込先など）も
+ * このモデルに保持し、PDF生成時に参照する。
+ */
 #[Fillable([
     'name', 'email', 'password',
     'company_name', 'postal_code', 'address', 'phone',
@@ -24,7 +30,7 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
-     * Get the attributes that should be cast.
+     * キャストする属性を取得する。
      *
      * @return array<string, string>
      */
@@ -36,11 +42,21 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * この事業者が管理しているクライアント（取引先）一覧。
+     *
+     * @return HasMany<Client, $this>
+     */
     public function clients(): HasMany
     {
         return $this->hasMany(Client::class);
     }
 
+    /**
+     * この事業者が発行した見積書・請求書一覧。
+     *
+     * @return HasMany<Invoice, $this>
+     */
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);

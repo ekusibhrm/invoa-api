@@ -5,6 +5,10 @@ namespace App\Http\Requests\Auth;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * ログインリクエストのバリデーション。
+ * 実際の認証情報の照合はAuthControllerで行う。
+ */
 class LoginRequest extends FormRequest
 {
     public function authorize(): bool

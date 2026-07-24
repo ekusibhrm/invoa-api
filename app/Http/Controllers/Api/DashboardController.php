@@ -8,8 +8,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\InvoiceResource;
 use Illuminate\Http\Request;
 
+/**
+ * ダッシュボード表示用の集計データを提供するコントローラー。
+ */
 class DashboardController extends Controller
 {
+    /**
+     * ログイン中ユーザーの入金済み・請求中の金額、下書き件数、
+     * クライアント数、直近の見積書・請求書5件を集計して返す。
+     */
     public function index(Request $request)
     {
         $user = $request->user();

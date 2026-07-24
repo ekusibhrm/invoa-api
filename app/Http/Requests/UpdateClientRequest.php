@@ -5,6 +5,9 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * クライアント更新リクエストのバリデーション。
+ */
 class UpdateClientRequest extends FormRequest
 {
     public function authorize(): bool

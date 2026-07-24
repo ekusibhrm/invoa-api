@@ -5,6 +5,10 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * ログインユーザー（発行者）のJSONレスポンス整形。
+ * password等の機密情報はUserモデル側の#[Hidden]で除外済み。
+ */
 class UserResource extends JsonResource
 {
     public function toArray(Request $request): array

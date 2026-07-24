@@ -2,6 +2,13 @@
 
 namespace App\Enums;
 
+/**
+ * 見積書・請求書の進行ステータス。
+ *
+ * PaidとVoidは見積書と請求書で意味合いが異なる（例: Paidは見積書では
+ * 「成立」、請求書では「入金済み」）ため、ラベルは{@see self::labelFor()}で
+ * 対象のInvoiceTypeごとに出し分ける。
+ */
 enum InvoiceStatus: string
 {
     case Draft = 'draft';
@@ -9,6 +16,9 @@ enum InvoiceStatus: string
     case Paid = 'paid';
     case Void = 'void';
 
+    /**
+     * 見積書・請求書の種別に応じた日本語ラベルを返す。
+     */
     public function labelFor(InvoiceType $type): string
     {
         if ($type === InvoiceType::Estimate) {
@@ -28,6 +38,9 @@ enum InvoiceStatus: string
         };
     }
 
+    /**
+     * 画面上のステータスバッジに適用するTailwindクラス。
+     */
     public function badgeColor(): string
     {
         return match ($this) {

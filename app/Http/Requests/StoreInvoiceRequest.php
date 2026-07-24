@@ -6,6 +6,12 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * 見積書・請求書 新規作成リクエストのバリデーション。
+ *
+ * client_idはログイン中ユーザー自身のクライアントであることまで
+ * DB制約付きで検証し、他ユーザーのクライアントを指定できないようにする。
+ */
 class StoreInvoiceRequest extends FormRequest
 {
     public function authorize(): bool

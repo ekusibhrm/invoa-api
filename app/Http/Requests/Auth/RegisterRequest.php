@@ -5,6 +5,10 @@ namespace App\Http\Requests\Auth;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * 会員登録リクエストのバリデーション。
+ * 認可はコントローラー側で不要なため常にtrueを返す。
+ */
 class RegisterRequest extends FormRequest
 {
     public function authorize(): bool

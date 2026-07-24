@@ -5,6 +5,14 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * 見積書・請求書のJSONレスポンス整形。
+ *
+ * ステータス・種別は値だけでなく表示用ラベル（type_label等）や
+ * バッジ色（status_color）も併せて返し、フロントエンド側での
+ * 表示ロジックの重複を避けている。client/itemsはeager loadされて
+ * いる場合のみ含まれる。
+ */
 class InvoiceResource extends JsonResource
 {
     public function toArray(Request $request): array

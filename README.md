@@ -1,58 +1,69 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# INVOA API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+フリーランス・小規模事業者向けの見積書・請求書管理サービス「INVOA」のバックエンドAPIです。
+[Laravel 13](https://laravel.com/)によるAPI専用サーバーとして構築しており、フロントエンドの
+[invoa-web](../invoa-web)（Next.js）から利用されることを前提としています。
 
-## About Laravel
+## 概要
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+クライアント（取引先）の管理、見積書・請求書の作成・編集、消費税を含む金額の自動計算、
+日本語フォントを埋め込んだPDF出力までを一通り提供するAPIです。
+モノリシックなBlade構成ではなく、Laravel APIとNext.jsフロントエンドを分離した
+「decoupled構成」のポートフォリオとして作成しました。
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 主な機能
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **認証**: [Laravel Sanctum](https://laravel.com/docs/sanctum)によるトークン（Bearer）認証
+- **クライアント管理**: 取引先の登録・編集・削除、名前による検索
+- **見積書・請求書管理**: 明細行の追加・編集・削除、種別（見積書／請求書）・ステータス（下書き／送付済み／成立・入金済み／失効・取消）による絞り込み
+- **金額の自動計算**: 明細の数量×単価から金額を算出し、小計・消費税額・合計を自動再計算
+- **書類番号の自動採番**: `EST-2026-0001`のような形式で、種別・年ごとに欠番があっても衝突しない採番ロジック
+- **PDF出力**: [dompdf](https://github.com/dompdf/dompdf)にNoto Sans JPフォントを埋め込み、日本語の見積書・請求書PDFをその場で生成
+- **ダッシュボード集計**: 入金済み・請求中の金額、下書き件数、クライアント数などをまとめて取得するAPI
 
-## Learning Laravel
+## 技術スタック
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| 分類 | 技術 |
+| --- | --- |
+| フレームワーク | Laravel 13（PHP 8.3+） |
+| 認証 | Laravel Sanctum（トークン認証） |
+| DB | MySQL 8.4 |
+| PDF生成 | barryvdh/laravel-dompdf + Noto Sans JP |
+| テスト | Pest 4 |
+| 開発環境 | Laravel Sail（Docker） |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 設計のポイント
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **認可はPolicyに集約**: `ClientPolicy` / `InvoicePolicy`で「自分が作成したデータのみ操作できる」ことを保証し、他ユーザーのデータへのアクセスは403で拒否
+- **金額はDB上のカラムとして非正規化**: 明細変更のたびに`Invoice::recalculateTotals()`で再計算し、一覧表示時に毎回集計しなくて済むようにしている
+- **書類番号の採番はロックして安全に**: 単純な件数カウントではなく、既存番号の最大値+1を行ロック付きで求めることで、欠番があっても・同時アクセスがあっても番号が衝突しないようにしている
+- **PDFの日本語対応**: dompdfはデフォルトで日本語（CJK）フォントを持たないため、Google Noto Sans JPをTTFとして埋め込み、フォントサブセット化を有効化して1通あたり数十KB程度に最適化
 
-## Agentic Development
+## セットアップ
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+[Laravel Sail](https://laravel.com/docs/sail)（Docker）を使用します。
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cp .env.example .env
+./vendor/bin/sail up -d
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate --seed
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+シード実行後、以下のデモアカウントでログインできます。
 
-## Contributing
+- メールアドレス: `demo@invoa.app`
+- パスワード: `password`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## テスト
 
-## Code of Conduct
+```bash
+./vendor/bin/sail artisan test
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+認証・クライアント/見積書・請求書のCRUD・他ユーザーのデータへのアクセス拒否・金額の再計算・
+PDF生成のスモークテストなど、29件のFeatureテストで主要な挙動をカバーしています。
 
-## Security Vulnerabilities
+## 関連リポジトリ
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- フロントエンド: [invoa-web](../invoa-web)（Next.js）

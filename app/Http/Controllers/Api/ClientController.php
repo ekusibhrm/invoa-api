@@ -7,10 +7,21 @@ use App\Http\Requests\StoreClientRequest;
 use App\Http\Requests\UpdateClientRequest;
 use App\Http\Resources\ClientResource;
 use App\Models\Client;
+use App\Policies\ClientPolicy;
 use Illuminate\Http\Request;
 
+/**
+ * クライアント（取引先）のCRUDを扱うコントローラー。
+ *
+ * 一覧・詳細はログイン中ユーザーが登録したクライアントのみを対象とし、
+ * 他ユーザーのデータへのアクセスは{@see ClientPolicy}で拒否される。
+ */
 class ClientController extends Controller
 {
+    /**
+     * ログイン中ユーザーのクライアント一覧を取得する。
+     * クエリパラメータ `q` で名前の部分一致検索ができる。
+     */
     public function index(Request $request)
     {
         $this->authorize('viewAny', Client::class);
@@ -25,6 +36,9 @@ class ClientController extends Controller
         return ClientResource::collection($clients);
     }
 
+    /**
+     * ログイン中ユーザー配下のクライアントとして新規作成する。
+     */
     public function store(StoreClientRequest $request)
     {
         $this->authorize('create', Client::class);
